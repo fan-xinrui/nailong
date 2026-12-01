@@ -1,0 +1,23 @@
+# Web framework
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+
+# Config & validation
+pydantic>=2.6
+pydantic-settings>=2.2
+
+# Database (MySQL in prod, SQLite for tests)
+sqlalchemy>=2.0
+pymysql>=1.1
+
+# Auth
+python-jose[cryptography]>=3.3
+passlib>=1.7
+bcrypt>=3.2,<4
+
+# HTTP client (for LLM / tests)
+httpx>=0.27
+
+# Tests
+pytest>=8.0

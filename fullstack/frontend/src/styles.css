@@ -1,0 +1,76 @@
+:root {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 20px;
+  color: #1a1a1a;
+  background: #f5f3ee;
+  line-height: 1.6;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+button, input, textarea, select { font-family: inherit; font-size: inherit; }
+
+.app-shell { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #2f6f5e; color: #fff; padding: 16px 24px; border-radius: 16px;
+  margin-bottom: 28px;
+}
+.topbar h1 { font-size: 1.6rem; margin: 0; }
+.topbar .who { font-size: 1rem; opacity: .95; }
+
+.btn {
+  display: inline-block; border: none; border-radius: 12px;
+  padding: 14px 26px; font-size: 1.1rem; cursor: pointer;
+  background: #2f6f5e; color: #fff; margin: 6px 8px 6px 0;
+  min-height: 54px;
+}
+.btn:hover { background: #255a4c; }
+.btn.secondary { background: #e7e2d8; color: #2a2a2a; }
+.btn.secondary:hover { background: #d9d2c4; }
+.btn.danger { background: #b14646; }
+.btn.small { padding: 8px 16px; min-height: 42px; font-size: .95rem; }
+
+.card {
+  background: #fff; border-radius: 16px; padding: 24px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 20px;
+}
+.card h2 { margin-top: 0; font-size: 1.3rem; }
+
+label { display: block; margin: 14px 0 6px; font-weight: 600; }
+input, textarea, select {
+  width: 100%; padding: 12px 14px; border: 2px solid #cfc9bc;
+  border-radius: 10px; background: #fff;
+}
+input:focus, textarea:focus { outline: none; border-color: #2f6f5e; }
+
+.list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid #ece7dd; gap: 12px;
+}
+.list-item:last-child { border-bottom: none; }
+.list-item .title { font-size: 1.1rem; font-weight: 600; }
+.list-item .meta { color: #6b6459; font-size: .9rem; }
+.tag { display:inline-block; padding: 2px 12px; border-radius: 999px; font-size:.85rem; background:#e7e2d8; }
+.tag.done { background:#d7ecdf; color:#22543d; }
+.tag.confirmed { background:#dce9f7; color:#234c78; }
+
+.chat-bubble { padding: 14px 18px; border-radius: 14px; margin: 10px 0; max-width: 85%; }
+.chat-bubble.user { background: #2f6f5e; color: #fff; margin-left: auto; }
+.chat-bubble.assistant { background: #ece9e1; }
+
+.error { color: #b14646; background: #fbeaea; padding: 12px 16px; border-radius: 10px; margin: 12px 0; }
+.hint { color: #6b6459; font-size: .95rem; }
+
+.tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.tabs button {
+  border: 2px solid #2f6f5e; background:#fff; color:#2f6f5e;
+  border-radius: 12px; padding: 10px 20px; cursor: pointer; font-size: 1rem;
+}
+.tabs button.active { background:#2f6f5e; color:#fff; }
+
+.login-wrap { max-width: 460px; margin: 8vh auto; }
+.login-wrap h1 { text-align: center; color:#2f6f5e; }
