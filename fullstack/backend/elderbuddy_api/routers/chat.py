@@ -4,19 +4,30 @@
 1. 用户说提醒 -> Agent 判断为 create_reminder -> 只存 pending 草案
 2. 用户回复确认 -> 走 confirm_draft 事务写库（写提醒 + 消费草案 + 审计日志）
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..agent import decide
+from ..agent import decide, resolve_time
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import ChatSession, Message, PendingReminder, User
 from ..schemas import ChatIn
 
 router = APIRouter(prefix="/api/v1/chat", tags=["对话"])
+
+
+def _parse_when(value: str | None, text: str) -> datetime:
+    """模型/本地引擎给的时间统一兜底，避免异常字符串导致 500。"""
+    if value:
+        try:
+            parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            return parsed.replace(tzinfo=None)
+        except ValueError:
+            pass
+    return resolve_time(text) or (datetime.now() + timedelta(hours=1))
 
 
 @router.post("")
@@ -79,11 +90,7 @@ def chat(
 
     # 创建提醒意图：只存草案，绝不直接写正式提醒表
     if decision.intent == "create_reminder" and decision.title:
-        when = (
-            datetime.fromisoformat(decision.remind_at)
-            if decision.remind_at
-            else datetime.now()
-        )
+        when = _parse_when(decision.remind_at, payload.text)
         draft = PendingReminder(
             user_id=user.id,
             session_id=session.id,

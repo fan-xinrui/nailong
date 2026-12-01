@@ -114,6 +114,30 @@ def extract_title(text: str) -> str | None:
     return None
 
 
+def normalize_remind_at(value, text: str) -> str:
+    """把模型返回的时间统一成可入库的 YYYY-MM-DD HH:MM:SS，异常输入全部兜底。"""
+    if value:
+        raw = str(value).strip().replace("Z", "+00:00")
+        parsed = None
+        try:
+            parsed = datetime.fromisoformat(raw)
+        except ValueError:
+            for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%Y年%m月%d日 %H:%M"):
+                try:
+                    parsed = datetime.strptime(raw, fmt)
+                    break
+                except ValueError:
+                    continue
+        if parsed is None:
+            parsed = resolve_time(raw) or resolve_time(text)
+        if parsed is not None:
+            if parsed.tzinfo is not None:
+                parsed = parsed.replace(tzinfo=None)
+            return parsed.strftime("%Y-%m-%dT%H:%M:%S")
+    fallback = resolve_time(text) or (datetime.now() + timedelta(hours=1))
+    return fallback.strftime("%Y-%m-%dT%H:%M:%S")
+
+
 # ---------------- 本地规则引擎 ----------------
 
 _CONFIRM_WORDS = ("确认", "好的", "是的", "确定", "对", "嗯", "行", "可以")
@@ -245,17 +269,17 @@ def llm_decide(text: str, history: list[dict] | None = None) -> AgentDecision:
     if intent not in {"create_reminder", "confirm", "emotion_support", "chat"}:
         intent = "chat"
 
-    remind_at = data.get("remind_at")
-    if intent == "create_reminder" and not remind_at:
-        # 模型没给时间，用本地解析兜底
-        fallback = resolve_time(text) or (datetime.now() + timedelta(hours=1))
-        remind_at = fallback.strftime("%Y-%m-%d %H:%M:%S")
+    remind_at = (
+        normalize_remind_at(data.get("remind_at"), text)
+        if intent == "create_reminder"
+        else None
+    )
 
     return AgentDecision(
         intent=intent,
         reply=str(data.get("reply") or "我在呢，你想聊点什么？"),
         title=(str(data["title"]) if data.get("title") else None),
-        remind_at=str(remind_at) if remind_at else None,
+        remind_at=remind_at,
         needs_confirmation=bool(
             data.get("needs_confirmation") and intent == "create_reminder"
         ),
