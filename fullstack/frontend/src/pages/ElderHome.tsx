@@ -12,7 +12,7 @@ interface Reminder {
   note: string | null
 }
 interface Memory { id: string; content: string; category: string; created_at: string }
-interface ChatMsg { role: 'user' | 'assistant'; content: string }
+interface ChatMsg { role: 'user' | 'assistant'; content: string; engine?: string }
 
 export default function ElderHome() {
   const { user, logout } = useAuth()
@@ -44,6 +44,7 @@ function ChatTab() {
   const [sessionId, setSessionId] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [engine, setEngine] = useState<string>('')
 
   async function send() {
     if (!text.trim() || busy) return
@@ -53,9 +54,10 @@ function ChatTab() {
     setText('')
     setMessages(m => [...m, { role: 'user', content: userText }])
     try {
-      const res = await post<{ reply: string; session_id: string }>('/chat', { text: userText, session_id: sessionId })
+      const res = await post<{ reply: string; session_id: string; engine?: string }>('/chat', { text: userText, session_id: sessionId })
       setSessionId(res.session_id)
-      setMessages(m => [...m, { role: 'assistant', content: res.reply }])
+      if (res.engine) setEngine(res.engine)
+      setMessages(m => [...m, { role: 'assistant', content: res.reply, engine: res.engine }])
     } catch (e: any) {
       setError(e.message)
     } finally {
@@ -65,7 +67,12 @@ function ChatTab() {
 
   return (
     <div className="card">
-      <h2>跟小伴说说话</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <h2 style={{ margin: 0 }}>跟小伴说说话</h2>
+        <span className="engine-badge">
+          {engine === 'llm' ? 'AI 大模型' : engine === 'local' ? '本地智能模式' : '智能助手'}
+        </span>
+      </div>
       <div>
         {messages.map((m, i) => (
           <div key={i} className={`chat-bubble ${m.role}`}>{m.content}</div>

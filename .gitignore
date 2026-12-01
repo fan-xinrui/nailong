@@ -13,3 +13,6 @@ __pycache__/
 _tmp/
 **/logs/
 *.log
+
+# IDE
+.idea/

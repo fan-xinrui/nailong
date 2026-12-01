@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     LLM_BASE_URL: str = ""
     LLM_MODEL: str = ""
+    LLM_TIMEOUT: int = 15
+    # auto: 有 key 用大模型，否则本地规则；llm: 强制大模型；local: 强制本地规则
+    AGENT_MODE: str = "auto"
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 

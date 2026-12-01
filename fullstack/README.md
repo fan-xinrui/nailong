@@ -23,6 +23,7 @@
 - **后端**：FastAPI + SQLAlchemy 2.0 + Pydantic 2
 - **认证**：账号密码 + bcrypt 哈希 + JWT（access/refresh 轮换）+ RBAC 三角色（elder/family/admin）
 - **数据库**：生产 MySQL 8，本地/测试 SQLite（改一行配置即可切换）
+- **Agent**：大模型优先（OpenAI 兼容接口）+ 本地规则自动降级；模型只做理解，不直接写库
 - **部署**：Docker Compose 一键起 MySQL
 
 ## 目录结构
@@ -38,6 +39,7 @@ fullstack/
 │   │   ├── schemas.py         # Pydantic 校验
 │   │   ├── security.py        # 密码哈希 + JWT
 │   │   ├── deps.py            # 认证/角色依赖注入
+│   │   ├── agent.py           # Agent 理解层：大模型 + 本地规则降级
 │   │   └── routers/           # auth / reminders / memories / family / chat
 │   ├── tests/                 # pytest 测试
 │   ├── requirements.txt
@@ -69,6 +71,24 @@ npm run dev
 ```
 
 浏览器打开 `http://localhost:5173`，注册一个"我是老人"账号即可体验。
+
+## 接入大模型（Agent）
+
+对话接口 `/api/v1/chat` 的返回里带 `engine` 字段：`llm` 表示大模型在理解，`local` 表示用的本地规则引擎。
+
+默认没配 key 时走本地规则引擎，零成本、离线可用，能识别提醒/确认/情绪/聊天四类意图。要接真大模型，在 `backend/.env` 里填：
+
+```
+LLM_API_KEY=你的密钥
+LLM_BASE_URL=https://api.deepseek.com      # 或通义/OpenAI 等 OpenAI 兼容地址
+LLM_MODEL=deepseek-chat                     # 对应模型名
+AGENT_MODE=auto                             # auto=有key用LLM否则本地；llm=强制LLM；local=强制本地
+LLM_TIMEOUT=15
+```
+
+支持任何 OpenAI 兼容的 Chat Completions 接口（DeepSeek、通义千问、OpenAI、智谱等），只需改地址与模型名。重启后端生效。
+
+**安全设计**：大模型只负责理解意图和抽取数据，**绝不直接写数据库**。提醒必须经用户回复"确认"后，由 `confirm_draft()` 在一个事务里完成写提醒 + 消费草案 + 审计日志。即使模型输出异常或调用失败，也会自动降级到本地引擎，服务不会中断。
 
 ## 切换到 MySQL
 
@@ -102,7 +122,7 @@ cd backend
 pytest -q -c pytest.ini
 ```
 
-当前 6 个测试全部通过，覆盖：注册登录刷新退出、提醒增删改、对话草案确认写库（防重复）、记忆授权、家属越权防护、角色守卫。
+当前 10 个测试全部通过，覆盖：注册登录刷新退出、提醒增删改、对话草案确认写库（防重复）、记忆授权、家属越权防护、角色守卫，以及 Agent 的意图识别、时间抽取、大模型结构化输出解析与失败自动降级。
 
 ## 安全说明
 
